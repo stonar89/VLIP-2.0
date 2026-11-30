@@ -730,3 +730,7 @@ Run **Diagnose**, then check `logs/vlip_run.log`, the affected ligand's `runlog.
 **VLiP 2.0 User Guide**  
 Guide basis: the supplied `VLiP_2.0.py` source and its embedded receptor-cleaner, receptor-preparer and ligand-preparer modules.  
 Scope: documented program behaviour as implemented in the inspected source, rather than a record of hands-on tests of a particular Windows installation.
+
+## Licence
+
+VLiP's original source code and documentation are released under the [MIT License](LICENSE). Third-party software, libraries and data retain their respective licences; the MIT License does not supersede those terms. See the upstream projects for their licence and attribution requirements.

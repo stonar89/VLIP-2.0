@@ -8,7 +8,7 @@ The updated source on this branch includes the **selectable receptor cleaner**, 
 - [Windows build script](Build_VLiP.bat) and [PyInstaller configuration](VLiP_2.0.spec)
 - [Build instructions](README_BUILD.txt)
 
-**Windows executable status:** the updated EXE and its `download.ico` build asset have not yet been uploaded to GitHub. The existing executable link below still points to the original release, not the updated source. Building the new source requires the matching icon in the source directory.
+**Windows executable status:** the updated EXE has not yet been uploaded to GitHub. The existing executable link below still points to the original release, not the updated source. Building the new source requires the matching icon in the source directory.
 
 ## Published Windows download
 

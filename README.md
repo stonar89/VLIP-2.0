@@ -1,20 +1,32 @@
 # VLiP 2.0
 
-## Download VLiP 2.0
+## Latest source update — 1 December 2026
 
-**[⬇ Download VLiP_2.0.exe for Windows (64-bit)](https://github.com/stonar89/VLIP-2.0/releases/download/vlip2exe/VLiP_2.0.exe)**
+The updated source on this branch includes the **selectable receptor cleaner**, the original automatic cleaning workflow, and Windows executable packaging fixes.
 
-[View the release and all downloadable files](https://github.com/stonar89/VLIP-2.0/releases/tag/vlip2exe)
+- [Updated Python source](VLiP_2.0.py)
+- [Windows build script](Build_VLiP.bat) and [PyInstaller configuration](VLiP_2.0.spec)
+- [Build instructions](README_BUILD.txt)
+
+**Windows executable status:** the updated EXE and its `download.ico` build asset have not yet been uploaded to GitHub. The existing executable link below still points to the original release, not the updated source. Building the new source requires the matching icon in the source directory.
+
+## Published Windows download
+
+**[Download VLiP 2.0 for Windows (64-bit) — original release](https://github.com/stonar89/VLIP-2.0/releases/download/vlip2exe/VLiP_2.0.exe)**
+
+[View published release and files](https://github.com/stonar89/VLIP-2.0/releases/tag/vlip2exe)
+
+Contact: vlip2.0@proton.me
 
 ---
 
 **Docking, preparation, pose inspection and PLIP**  
 **User guide for docking, receptor preparation, ligand preparation, pose inspection and PLIP analysis**  
-Version covered: **VLiP 2.0.0 (Docking / PLIP release)**  
+Version covered: **VLiP 2.0.0 (Docking / PLIP release, selectable receptor cleaner update)**  
 Platform: **Windows 10/11, 64-bit**
 
 > This guide was prepared by inspecting the VLiP 2.0 source code. It documents the controls and workflows implemented in that version. It is not a claim that every possible installation, input structure or scientific result has been independently validated.
-vlip2.0@proton.me
+
 ## Contents
 
 1. [What VLiP does](#1-what-vlip-does)
@@ -43,7 +55,8 @@ vlip2.0@proton.me
 
 VLiP provides a graphical workflow around several molecular-modelling tools. In this release, it can:
 
-- Download structures from the Protein Data Bank and clean a selected target using UniProt residue mappings.
+- Download structures from the Protein Data Bank and automatically clean a selected target using UniProt residue mappings.
+- Manually clean local PDB structures with selectable residue groups, waters, ions, hetero components, chains, hydrogen atoms and disulphide bond annotations.
 - Prepare **rigid receptor PDBQT** files using PDB2PQR/PROPKA and Meeko.
 - Prepare **ligand PDBQT** files from SMILES, SDF, MOL, MOL2, SMI, CSV or text inputs, with options for protonation, tautomers, stereochemistry and 3D conformers.
 - Run **AutoDock Vina** against one or more receptors and ligands, with repeat docking jobs.
@@ -156,7 +169,7 @@ The main window scrolls. On smaller screens, scroll to reach controls; the **RUN
 
 ### Important sections
 
-**Receptor Tools:** Download/clean PDBs, prepare receptor PDBQT files, install dependencies and read setup information.
+**Receptor Tools:** Download/clean PDBs automatically or manually, prepare receptor PDBQT files, install dependencies and read setup information.
 
 **Receptor table:** A list of receptor `.pdbqt` files with a docking mode, selected residues, padding and status.
 
@@ -176,7 +189,9 @@ If an advanced control seems to have disappeared, **untick Simple mode**.
 
 Click **1. Clean / Download PDBs** under **Receptor Tools**.
 
-The separate receptor-cleaner window has **Panel & Build**, **Integration** and **Notes** tabs.
+The separate receptor-cleaner window includes **Panel & Build**, **Selectable removal (local PDB)**, **Integration** and **Notes** tabs.
+
+Choose **Panel & Build** for the original automatic UniProt-mapped cleaning workflow (sections 5.1–5.2). Choose **Selectable removal (local PDB)** for manual control over an existing coordinate file (section 5.3). Manual selections do not change the automatic panel-cleaning rules.
 
 ### 5.1 Create a receptor panel
 
@@ -222,6 +237,51 @@ cleaned_receptor_panel\
     debug\                 (if detailed debugging was enabled)
     FAILURES.txt           (if failures occurred)
 ```
+
+### 5.3 Selectable removal (local PDB)
+
+Use this mode when you want to decide which components of a structure to retain, rather than apply the automatic cleaning rules.
+
+1. Open **Selectable removal (local PDB)**.
+2. Click **Open local PDB…** and select a local, single-model `.pdb` or `.ent` coordinate file. A downloaded structure from the automatic workflow can also be used if it is in PDB format.
+3. Review the component table. It lists removal status, record category, chain, residue identifier (including any insertion code) and atom count.
+4. Tick the desired removal categories, or choose individual residue groups in the table. **Ticked means REMOVE; unticked means KEEP.** Every removal option starts unticked when a structure is loaded.
+5. Review the live count of marked residue groups and coordinate records to be removed.
+6. Click **Save selected structure as new PDB…** and choose a separate output filename. The suggested name is `<original_stem>_selected.pdb`. The source file cannot be overwritten.
+7. Inspect the saved structure before using it as input to the receptor PDBQT preparer (section 6).
+
+#### Removal categories
+
+| Control | What is removed when selected |
+| --- | --- |
+| **Water** | Residue groups recognised by the water residue names `HOH`, `WAT`, `DOD`, `H2O` and `SOL`. |
+| **Monatomic ions** | Recognised ion residue groups containing a single distinct atom name. Other hetero components are not assumed to be ions. |
+| **Other HETATM / ligands** | Remaining hetero-component residue groups, including possible ligands, cofactors and modified residues. The editor does not infer their biological roles. |
+| **ATOM / polymer** | Non-water residue groups represented by `ATOM` records. |
+| **Hydrogens (explicit element field)** | Atoms identified as H, D or T in the PDB element field, across otherwise retained groups. Hydrogens with missing or incorrect element fields may not be recognised. |
+| **SSBOND annotations only** | PDB `SSBOND` annotation records. This does not chemically break or reduce a disulphide bond. |
+
+#### Individual selection and chain controls
+
+- Click the **Remove?** cell in an individual row to toggle its removal status.
+- Select one or more rows, then use **Remove selected rows** or **Keep selected rows**. Space toggles the removal status of selected rows.
+- Choose a chain in the **Chain** selector, then click **Remove chain** or **Keep chain**. `(blank)` represents a blank chain identifier.
+- **Keep all** clears all residue-group, hydrogen and SSBOND removal selections.
+- Category checkboxes reflect whether all, some or none of the corresponding groups are marked. You can combine bulk category selections with individual exceptions.
+- Use the vertical and horizontal scrollbars to access the table on smaller displays.
+
+#### Scope and limitations
+
+The editor filters coordinate records rather than rebuilding or chemically preparing a structure. It retains original atom serials, coordinates, occupancies and alternate locations for kept atoms. It filters associated atom records and connectivity references where applicable; original header metadata can still describe the full source structure. The saved PDB includes a remark identifying manual coordinate selection.
+
+- Local PDB-format files only; direct mmCIF editing and multiple-model PDB editing are not supported in this tab.
+- Individual water groups can be kept or removed, but the editor does not automatically identify isolated, bridging or structurally important waters.
+- Ligands, cofactors and other hetero components are grouped by coordinate records, not automatically assigned a biological role.
+- Removing `SSBOND` annotations leaves the underlying atom coordinates unchanged. It does not guarantee that a later preparation tool will treat the cysteines as unbonded.
+- The editor rejects malformed coordinate records, duplicate atom serials and selections that would remove all coordinate records.
+- A retained component may still be removed by subsequent preparation options, such as **Strip HETATM** in section 6. Review those settings and the resulting files.
+
+### 5.4 After cleaning (both modes)
 
 **The cleaner does not make a receptor ready for Vina.** It deliberately does not assign protonation, charges or docking atom types, repair missing side chains/loops, revert mutations or minimise the receptor. Review the binding pocket and proceed to the receptor PDBQT preparer.
 
@@ -648,7 +708,7 @@ VLiP's source implements several layers of record-keeping:
 
 To keep a scientifically reproducible project, retain:
 
-- The original receptor structure and UniProt mapping choices.
+- The original receptor structure and UniProt mapping choices (for automatic cleaning), or a separate record of the selected removal categories, residue groups and chains (for manual cleaning).
 - The cleaned receptor and prepared receptor `.pdbqt` used for docking.
 - The exact prepared ligand `.pdbqt` and preparation manifest.
 - The project results, settings, checkpoint and logs.
@@ -664,6 +724,9 @@ To keep a scientifically reproducible project, retain:
 | **Vina not found / setup incomplete** | Use **Install / Repair ALL**, then **Diagnose**. Check whether the Vina executable path points to a real file. |
 | **Ligand or receptor preparer does not open** | Verify the managed scientific runtime in **Diagnose**, then rerun installation/repair. |
 | **Missing PDB / UniProt mapping** | Confirm the four-character PDB ID and correct target UniProt accession(s). Consult the cleaner's `manifest.csv`, `FAILURES.txt` and debug files. |
+| **Selectable removal cannot open the structure** | Use a local single-model PDB with valid coordinate records and unique atom serials. Convert mmCIF or extract a single model separately if required. |
+| **Manual cleaning would remove all atoms** | Use **Keep selected rows**, **Keep chain** or **Keep all** to retain the required structure before saving. |
+| **A retained hetero component disappears during preparation** | Review **Strip HETATM** and the subsequent preparation logs. The cleaner cannot guarantee that the preparation tools support the retained chemistry. |
 | **No PDB files found by preparer** | Check **Input folder**, **Search subfolders** and the **Use cleaned_protein_only when present** option. |
 | **Prepared file reported invalid** | Check the detailed preparation log and the PDBQT itself. Do not simply rename a PDB file to `.pdbqt`. |
 | **Active residues do not match** | Check PDBQT chain IDs, residue numbers and insertion codes. Use `A:42` instead of `42` when ambiguous. |
@@ -701,6 +764,12 @@ No. If you already have correctly prepared receptor and ligand `.pdbqt` files, y
 **Can I dock multiple ligands against multiple receptors?**  
 Yes. Load multiple receptors and add multiple ligands to the queue. VLiP runs the combinations, including your specified number of repeats.
 
+**Can I keep selected waters, ligands or ions when cleaning a receptor?**  
+Yes. Open **Selectable removal (local PDB)**, leave the components you want to retain unticked and save a separate PDB. Check that later receptor preparation also preserves them. The original automatic panel cleaner remains available.
+
+**Does removing an SSBOND annotation break a disulphide bond?**  
+No. The manual cleaner removes the annotation only. It does not modify the retained atom coordinates or chemically reduce the bond.
+
 **Can I use the program without PLIP?**  
 Yes. Untick **Run PLIP interaction analysis** to perform docking without PLIP post-analysis.
 
@@ -728,9 +797,5 @@ Run **Diagnose**, then check `logs/vlip_run.log`, the affected ligand's `runlog.
 ---
 
 **VLiP 2.0 User Guide**  
-Guide basis: the supplied `VLiP_2.0.py` source and its embedded receptor-cleaner, receptor-preparer and ligand-preparer modules.  
-Scope: documented program behaviour as implemented in the inspected source, rather than a record of hands-on tests of a particular Windows installation.
-
-## Licence
-
-VLiP's original source code and documentation are released under the [MIT License](LICENSE). Third-party software, libraries and data retain their respective licences; the MIT License does not supersede those terms. See the upstream projects for their licence and attribution requirements.
+Guide basis: the original VLiP 2.0 user guide and updated `VLiP_2.0.py` in the selectable-cleaner executable/source package, including the embedded manual-cleanup module.  
+Scope: documented program behaviour as implemented in the inspected source. The selectable-cleaner update was tested under Linux (unit tests, source compilation and small-screen GUI tests); the rebuilt Windows executable has not been tested natively on Windows. Scientific calculations and installation on individual systems require separate validation.
